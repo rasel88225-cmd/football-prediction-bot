@@ -1,0 +1,44 @@
+worker: python import logging
+from telegram.ext import Updater, CommandHandler
+import os
+
+TOKEN = os.getenv("BOT_TOKEN")
+ADMIN_USER = int(os.getenv("ADMIN_USER"))
+CHANNEL_ID = os.getenv("CHANNEL_ID")
+
+logging.basicConfig(level=logging.INFO)
+
+def start(update, context):
+    update.message.reply_text(
+        "Welcome to Football Prediction Bot ⚽🔥\n\n"
+        "Use /predict to get today's football tips."
+    )
+
+def predict(update, context):
+    update.message.reply_text(
+        "🔥 Today’s Predictions 🔥\n\n"
+        "⚽ Match 1: Team A Win ⭐\n"
+        "⚽ Match 2: Over 2.5 Goals 🔥\n\n"
+        "More tips: @RAHUL_SANGVI"
+    )
+
+def auto_post(context):
+    context.bot.send_message(
+        chat_id=CHANNEL_ID,
+        text="⚽ Auto Football Prediction:\nTeam A vs Team B → Team A Win ⭐"
+    )
+
+def main():
+    updater = Updater(TOKEN, use_context=True)
+    dp = updater.dispatcher
+
+    dp.add_handler(CommandHandler("start", start))
+    dp.add_handler(CommandHandler("predict", predict))
+
+    updater.job_queue.run_repeating(auto_post, interval=3600, first=10)
+
+    updater.start_polling()
+    updater.idle()
+
+if __name__ == "__main__":
+    main().py
